@@ -33,6 +33,8 @@ type ModuleInputs struct {
 
 	AuthKeeper types.AuthKeeper
 	BankKeeper types.BankKeeper
+	// RoleChecker is the identity module's keeper when it is in the app.
+	RoleChecker types.RoleChecker `optional:"true"`
 }
 
 // ModuleOutputs are what the module gives the app.
@@ -51,5 +53,8 @@ func ProvideModule(in ModuleInputs) ModuleOutputs {
 		authority = authtypes.NewModuleAddressOrBech32Address(in.Config.Authority)
 	}
 	k := keeper.NewKeeper(in.StoreService, in.Cdc, in.AddressCodec, authority, in.BankKeeper)
+	if in.RoleChecker != nil {
+		k = k.WithRoleChecker(in.RoleChecker)
+	}
 	return ModuleOutputs{TokenKeeper: k, Module: NewAppModule(in.Cdc, k, in.AuthKeeper, in.BankKeeper)}
 }

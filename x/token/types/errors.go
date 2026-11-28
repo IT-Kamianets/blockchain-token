@@ -18,6 +18,7 @@ var (
 	ErrInvalidMetadata = errorsmod.Register(ModuleName, 1110, "invalid denom metadata")
 	ErrInvalidParams   = errorsmod.Register(ModuleName, 1111, "invalid params")
 	ErrBlockedAddress  = errorsmod.Register(ModuleName, 1112, "recipient may not receive funds")
+	ErrNoRoleChecker   = errorsmod.Register(ModuleName, 1113, "creator_role is set but the identity module is not in the app")
 )
 
 // IsErr reports whether err is, or wraps, one of the errors above.

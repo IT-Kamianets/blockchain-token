@@ -515,3 +515,39 @@ func TestGenesisValidate(t *testing.T) {
 		}
 	}
 }
+
+// ---------------- creator role ----------------
+
+type fakeRoles map[string]bool // "account/role" -> held
+
+func (f fakeRoles) HasRole(_ context.Context, account, role string) (bool, error) {
+	return f[account+"/"+role], nil
+}
+
+func TestCreatorRole(t *testing.T) {
+	f := setup(t)
+	p := types.DefaultParams()
+	p.CreatorRole = "issuer"
+	if err := f.k.Params.Set(f.ctx, p); err != nil {
+		t.Fatal(err)
+	}
+	_, err := f.msgs.CreateDenom(f.ctx, &types.MsgCreateDenom{Creator: f.alice, Subdenom: "gold"})
+	wantErr(t, err, types.ErrNoRoleChecker)
+
+	k := f.k.WithRoleChecker(fakeRoles{f.alice + "/issuer": true})
+	if !k.HasRoleChecker() || f.k.HasRoleChecker() {
+		t.Fatal("WithRoleChecker must return a copy with the checker")
+	}
+	msgs := keeper.NewMsgServerImpl(k)
+	if _, err := msgs.CreateDenom(f.ctx, &types.MsgCreateDenom{Creator: f.alice, Subdenom: "gold"}); err != nil {
+		t.Fatalf("alice holds the role: %v", err)
+	}
+	_, err = msgs.CreateDenom(f.ctx, &types.MsgCreateDenom{Creator: f.bob, Subdenom: "gold"})
+	wantErr(t, err, types.ErrCreatorNotAllow)
+
+	bad := types.DefaultParams()
+	bad.CreatorRole = "Not-A-Role"
+	if bad.Validate() == nil {
+		t.Fatal("an invalid role name must fail validation")
+	}
+}

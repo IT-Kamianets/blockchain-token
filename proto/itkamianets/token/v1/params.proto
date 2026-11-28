@@ -25,4 +25,9 @@ message Params {
   // allowed_creators lists the accounts that may create denoms. Empty means
   // every account may.
   repeated string allowed_creators = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+
+  // creator_role, when set, is a role of the identity module that an
+  // account must hold to create denoms. It needs blockchain-identity in the
+  // app. Both this and allowed_creators must allow the creator.
+  string creator_role = 3;
 }

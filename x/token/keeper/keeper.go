@@ -25,6 +25,8 @@ type Keeper struct {
 	// authority may send MsgUpdateParams, usually the governance module.
 	authority []byte
 	bank      types.BankKeeper
+	// roles checks the creator_role parameter; nil without blockchain-identity.
+	roles types.RoleChecker
 
 	Schema collections.Schema
 	Params collections.Item[types.Params]
@@ -65,6 +67,16 @@ func NewKeeper(
 	k.Schema = schema
 	return k
 }
+
+// WithRoleChecker returns the keeper with a role checker, usually the keeper
+// of blockchain-identity, for the creator_role parameter.
+func (k Keeper) WithRoleChecker(rc types.RoleChecker) Keeper {
+	k.roles = rc
+	return k
+}
+
+// HasRoleChecker reports whether a role checker is wired in.
+func (k Keeper) HasRoleChecker() bool { return k.roles != nil }
 
 // GetAuthority returns the address that may change the params.
 func (k Keeper) GetAuthority() []byte {

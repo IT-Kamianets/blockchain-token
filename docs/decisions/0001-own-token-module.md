@@ -31,7 +31,8 @@ design where it fits:
 and adds what the framework needs:
 
 - a supply cap fixed at creation, checked on every mint;
-- an allow list of creators as a parameter, until `blockchain-identity` provides roles;
+- an allow list of creators as a parameter, and since v0.2.0 a creator role
+  checked through `blockchain-identity`;
 - events and errors named with the framework conventions.
 
 It leaves out what nobody asked for yet: force transfers, before-send hooks and

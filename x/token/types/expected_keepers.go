@@ -22,6 +22,13 @@ type BankKeeper interface {
 	SpendableCoins(ctx context.Context, addr sdk.AccAddress) sdk.Coins
 }
 
+// RoleChecker is the part of blockchain-identity the module uses for the
+// creator_role parameter. It is optional: without it, creator_role must stay
+// empty.
+type RoleChecker interface {
+	HasRole(ctx context.Context, account, role string) (bool, error)
+}
+
 // AuthKeeper is the part of the account keeper the simulation uses.
 type AuthKeeper interface {
 	GetAccount(ctx context.Context, addr sdk.AccAddress) sdk.AccountI

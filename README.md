@@ -48,6 +48,7 @@ subdenom is 3 to 44 letters or digits starting with a letter.
 |---|---|---|
 | `creation_fee` | none | Coins taken from the creator of a denom and burned. Chains usually set it in their native coin. |
 | `allowed_creators` | empty | Accounts that may create denoms. Empty means every account. |
+| `creator_role` | empty | A role of [blockchain-identity](https://github.com/IT-Kamianets/blockchain-identity) that the creator must hold. Needs the identity module in the app; both this and `allowed_creators` must allow the creator. |
 
 ## Queries
 
@@ -103,7 +104,10 @@ tokentypes.ModuleName,
 {Name: tokentypes.ModuleName, Config: appconfig.WrapAny(&tokentypes.Module{})},
 ```
 
-The module needs the bank and account keepers, which depinject provides. Set the
+The module needs the bank and account keepers, which depinject provides. When
+blockchain-identity is in the app too, depinject also gives the token module the
+identity keeper for `creator_role`; without it that parameter must stay empty.
+Without depinject, call `keeper.WithRoleChecker(identityKeeper)`. Set the
 parameters in genesis (`app_state.token.params`), or later through governance.
 The module has no begin or end blocker.
 

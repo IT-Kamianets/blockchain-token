@@ -56,6 +56,18 @@ func (k msgServer) CreateDenom(ctx context.Context, msg *types.MsgCreateDenom) (
 	if !params.MayCreate(msg.Creator) {
 		return nil, errorsmod.Wrap(types.ErrCreatorNotAllow, msg.Creator)
 	}
+	if params.CreatorRole != "" {
+		if k.roles == nil {
+			return nil, types.ErrNoRoleChecker
+		}
+		ok, err := k.roles.HasRole(ctx, msg.Creator, params.CreatorRole)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, errorsmod.Wrapf(types.ErrCreatorNotAllow, "%s does not hold the role %s", msg.Creator, params.CreatorRole)
+		}
+	}
 	name, err := denom.Factory(msg.Creator, msg.Subdenom)
 	if err != nil {
 		return nil, errorsmod.Wrap(types.ErrInvalidDenom, err.Error())
