@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package itkamianets.token.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "itkamianets/token/v1/params.proto";
+import "itkamianets/token/v1/token.proto";
+
+option go_package = "github.com/IT-Kamianets/blockchain-token/x/token/types";
+
+// Query is the query service of the token module.
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (google.api.http).get = "/itkamianets/token/v1/params";
+  }
+
+  // Denom returns one denom. The name contains slashes, so it is a query
+  // parameter: /itkamianets/token/v1/denom?denom=factory/...
+  rpc Denom(QueryDenomRequest) returns (QueryDenomResponse) {
+    option (google.api.http).get = "/itkamianets/token/v1/denom";
+  }
+
+  // Denoms returns every denom created with the module.
+  rpc Denoms(QueryDenomsRequest) returns (QueryDenomsResponse) {
+    option (google.api.http).get = "/itkamianets/token/v1/denoms";
+  }
+
+  // DenomsFromCreator returns the denoms an account has created.
+  rpc DenomsFromCreator(QueryDenomsFromCreatorRequest) returns (QueryDenomsFromCreatorResponse) {
+    option (google.api.http).get = "/itkamianets/token/v1/denoms_from_creator/{creator}";
+  }
+}
+
+// QueryParamsRequest is the request of Query/Params.
+message QueryParamsRequest {}
+
+// QueryParamsResponse is the response of Query/Params.
+message QueryParamsResponse {
+  // params are the module parameters.
+  Params params = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// QueryDenomRequest is the request of Query/Denom.
+message QueryDenomRequest {
+  // denom is the full name, factory/{creator}/{subdenom}.
+  string denom = 1;
+}
+
+// QueryDenomResponse is the response of Query/Denom.
+message QueryDenomResponse {
+  // denom is the stored record: creator, admin and supply cap.
+  Denom denom = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// QueryDenomsRequest is the request of Query/Denoms.
+message QueryDenomsRequest {
+  // pagination limits the result.
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+// QueryDenomsResponse is the response of Query/Denoms.
+message QueryDenomsResponse {
+  // denoms are the stored records.
+  repeated Denom denoms = 1 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // pagination continues the result.
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+// QueryDenomsFromCreatorRequest is the request of Query/DenomsFromCreator.
+message QueryDenomsFromCreatorRequest {
+  // creator is the account address.
+  string creator = 1;
+  // pagination limits the result.
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// QueryDenomsFromCreatorResponse is the response of Query/DenomsFromCreator.
+message QueryDenomsFromCreatorResponse {
+  // denoms are the full names.
+  repeated string denoms = 1;
+  // pagination continues the result.
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}

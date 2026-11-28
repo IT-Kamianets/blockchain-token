@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package itkamianets.token.v1;
+
+import "amino/amino.proto";
+import "cosmos/bank/v1beta1/bank.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "itkamianets/token/v1/params.proto";
+
+option go_package = "github.com/IT-Kamianets/blockchain-token/x/token/types";
+
+// Msg is the transaction service of the token module.
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // UpdateParams changes the module parameters. Only the authority (the
+  // governance module by default) may send it.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+
+  // CreateDenom creates factory/{creator}/{subdenom}. The creator becomes
+  // its admin.
+  rpc CreateDenom(MsgCreateDenom) returns (MsgCreateDenomResponse);
+
+  // Mint creates new tokens and sends them to a recipient, within the cap.
+  rpc Mint(MsgMint) returns (MsgMintResponse);
+
+  // Burn destroys tokens from the admin's own balance.
+  rpc Burn(MsgBurn) returns (MsgBurnResponse);
+
+  // ChangeAdmin hands control to another account, or renounces it.
+  rpc ChangeAdmin(MsgChangeAdmin) returns (MsgChangeAdminResponse);
+
+  // SetDenomMetadata sets the bank metadata wallets show: name, symbol and
+  // display units.
+  rpc SetDenomMetadata(MsgSetDenomMetadata) returns (MsgSetDenomMetadataResponse);
+}
+
+// MsgUpdateParams changes the module parameters.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "itkamianets/x/token/MsgUpdateParams";
+
+  // authority is the address that controls the module.
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // params replaces all parameters.
+  Params params = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgUpdateParamsResponse is the response to MsgUpdateParams.
+message MsgUpdateParamsResponse {}
+
+// MsgCreateDenom creates a denom.
+message MsgCreateDenom {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "itkamianets/x/token/MsgCreateDenom";
+
+  // creator pays the creation fee and becomes the admin.
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // subdenom is 3 to 44 letters or digits, starting with a letter.
+  string subdenom = 2;
+  // max_supply caps the total supply in base units. Zero or empty means no
+  // cap. It cannot be changed later.
+  string max_supply = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgCreateDenomResponse is the response to MsgCreateDenom.
+message MsgCreateDenomResponse {
+  // denom is the full name of the new denom.
+  string denom = 1;
+}
+
+// MsgMint mints tokens of a denom.
+message MsgMint {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name) = "itkamianets/x/token/MsgMint";
+
+  // admin is the admin of the denom.
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // amount is the denom and the number of base units to mint.
+  cosmos.base.v1beta1.Coin amount = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // recipient receives the tokens. Empty means the admin.
+  string recipient = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+// MsgMintResponse is the response to MsgMint.
+message MsgMintResponse {}
+
+// MsgBurn burns tokens from the admin's own balance.
+message MsgBurn {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name) = "itkamianets/x/token/MsgBurn";
+
+  // admin is the admin of the denom.
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // amount is the denom and the number of base units to burn.
+  cosmos.base.v1beta1.Coin amount = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgBurnResponse is the response to MsgBurn.
+message MsgBurnResponse {}
+
+// MsgChangeAdmin hands control of a denom to another account.
+message MsgChangeAdmin {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name) = "itkamianets/x/token/MsgChangeAdmin";
+
+  // admin is the current admin of the denom.
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // denom is the full name of the denom.
+  string denom = 2;
+  // new_admin is the address of the new admin. Empty renounces control for
+  // good: nobody can mint, burn or change the metadata afterwards. It is a
+  // plain string, not an address scalar, so that clients can send "" on
+  // purpose; the module checks the address.
+  string new_admin = 3;
+}
+
+// MsgChangeAdminResponse is the response to MsgChangeAdmin.
+message MsgChangeAdminResponse {}
+
+// MsgSetDenomMetadata sets the bank metadata of a denom.
+message MsgSetDenomMetadata {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name) = "itkamianets/x/token/MsgSetDenomMetadata";
+
+  // admin is the admin of the denom.
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // metadata is the full bank metadata. Its base must be the denom.
+  cosmos.bank.v1beta1.Metadata metadata = 2 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgSetDenomMetadataResponse is the response to MsgSetDenomMetadata.
+message MsgSetDenomMetadataResponse {}
