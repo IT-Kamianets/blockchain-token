@@ -125,8 +125,13 @@ make proto-gen    # regenerate x/token/types from proto/ (needs buf)
 make proto-lint
 ```
 
-The module is also tested in a chain scaffolded by Ignite v30: real
-transactions for every message, REST, genesis export, and the Cosmos SDK
+`x/token/keeper` has keeper tests against an in-memory bank. `x/token` has
+integration tests built with
+[blockchain-testing](https://github.com/IT-Kamianets/blockchain-testing): the
+real bank and auth keepers, a genesis round trip, an upgrade rehearsal and an
+in-process network with the module wired by depinject (`go test -short` skips
+the network). The module is also tested in a chain scaffolded by Ignite v30:
+real transactions for every message, REST, genesis export, and the Cosmos SDK
 simulation with random create, mint and burn messages.
 
 ## License
